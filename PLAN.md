@@ -927,3 +927,83 @@ YouTube, sin bloquear el turno de conversación y con control de pausa y parada.
   sistema; se ajusta con `hal_musica volume`.
 - Para parar la música al cerrar HAL no hay nada automático: se para con
   `hal_musica stop` o cerrando mpv.
+
+---
+
+## 26. Repositorio y copias de seguridad
+
+Fecha: 2026-10-23
+
+### Repositorio git
+
+`~/1_HAL_OPENCODE` es ahora un repositorio git en la rama `main`, con dos
+commits iniciales y 33 archivos versionados (unos 310 KB):
+
+| Grupo | Archivos |
+|---|---|
+| Núcleo | `CEREBRO.py`, `cerebro/`, `web/`, `config.json`, `PLAN.md`, `README.md` |
+| Agente | `opencode_config/opencode.jsonc` |
+| Música | `bin/hal_musica` |
+| Voz | `voz/` (copia de `daemon.py` y sus módulos, sin modificarlos) |
+| Instalación | `instalar.sh`, `requirements.txt`, `requirements-voz.txt` |
+| Copias | `bin/copia_completa.sh` |
+| Reservado | `datos/hal/.gitkeep` |
+
+### Qué queda fuera del repositorio
+
+`.gitignore` excluye los datos de ejecución y todo lo sensible:
+
+- `datos/navegador/` (perfil de Chrome, 150 MB)
+- `datos/capturas/`, `datos/tts/`, `datos/musica/`
+- `datos/servidor_password.txt`
+- `datos/sesion_hal.txt` y `datos/sesion_anterior_*.json`
+- `datos/*.log`, `datos/cola_ultimo_ts.txt`
+- `__pycache__/`, `*.pyc`
+- `*.bak`, `*.bak.*`, `*.tar*`
+
+Los modelos de voz, el venv y el binario de OpenCode no se versionan por
+tamaño: se recrean o se descargan con `instalar.sh`.
+
+### Copia completa local
+
+```bash
+cd ~/1_HAL_OPENCODE
+./bin/copia_completa.sh              # -> ~/Copias_HAL/
+./bin/copia_completa.sh /media/disco # -> disco externo
+```
+
+Incluye `1_HAL_OPENCODE`, `.voz-opencode`, `.opencode`, `.config/opencode`,
+`.local/share/opencode` y los enlaces de `.local/bin`. Contiene credenciales y
+datos biométricos, así que **no se sube a ningún sitio**.
+
+Resultado de la primera copia:
+
+| Dato | Valor |
+|---|---|
+| Archivo | `~/Copias_HAL/hal_completo_20261023-232002.tar.zst` |
+| Tamaño | 670 MB |
+| Entradas | 15 745 |
+| SHA-256 | `eb35642426a56043fdb5d61ad9155b1e4b7fc2837280a532b4bc845da76e8d1b` |
+
+Restaurar en el mismo usuario:
+
+```bash
+tar --zstd -xf ~/Copias_HAL/hal_completo_20261023-232002.tar.zst -C "$HOME"
+```
+
+El venv guarda rutas absolutas, así que la restauración funciona con el mismo
+usuario y la misma ruta. Con otro usuario hay que usar `instalar.sh`.
+
+### Publicar en GitHub
+
+Falta el remoto y las credenciales. Cuando se decida:
+
+```bash
+cd ~/1_HAL_OPENCODE
+git remote add origin git@github.com:USUARIO/REPO.git
+git push -u origin main
+```
+
+`gh` no está instalado; se puede usar git con clave SSH o instalar
+`github-cli`. Antes de publicar conviene revisar `PLAN.md`, que menciona rutas
+y detalles del equipo.
