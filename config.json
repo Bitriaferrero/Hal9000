@@ -1,0 +1,43 @@
+{
+  "servidor": {
+    "host": "127.0.0.1",
+    "puerto": 4096,
+    "binario": "~/.opencode/bin/opencode"
+  },
+  "web": {
+    "host": "127.0.0.1",
+    "puerto": 8765
+  },
+  "modelo": {
+    "proveedor": "opencode",
+    "id": "deepseek-v4.1-flash-free",
+    "variante": "high"
+  },
+  "agente": "hal",
+  "audio": {
+    "micro": true,
+    "voz": true
+  },
+  "puente": {
+    "activo": true,
+    "intervalo": 0.5,
+    "max_lote": 5,
+    "timeout": 120
+  },
+  "daemon": {
+    "dir": "~/.voz-opencode",
+    "python": "venv/bin/python",
+    "script": "daemon.py"
+  },
+  "rutas": {
+    "datos": "datos",
+    "tts": "datos/tts",
+    "log": "datos/cerebro.log"
+  },
+  "tiempos": {
+    "arranque_servidor": 40,
+    "arranque_daemon": 30,
+    "vigilancia": 5,
+    "reinicios_maximos": 3
+  }
+}

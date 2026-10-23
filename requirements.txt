@@ -1,0 +1,4 @@
+# Dependencias de HAL (servidor web, puente de voz y ondas)
+websockets>=17.0
+numpy>=2.0
+sounddevice>=0.5

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>HAL9000</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+  <div class="marco">
+
+    <header class="cabecera">
+      <div class="marca">
+        <span class="marca-ojo" aria-hidden="true"></span>
+        <h1>HAL<span>9000</span></h1>
+      </div>
+      <div class="estado" id="estado" title="Estado de la conexión">
+        <span class="piloto" id="piloto" aria-hidden="true"></span>
+        <span id="estado-texto">conectando</span>
+      </div>
+    </header>
+
+    <main class="panel">
+
+      <section class="visual" aria-label="Ojo y ondas de HAL9000">
+        <div class="ojo" id="ojo-caja">
+          <canvas id="ojo" width="420" height="420" aria-label="Ojo animado de HAL9000"></canvas>
+          <span class="ojo-modo" id="ojo-modo">en reposo</span>
+        </div>
+
+        <div class="ondas">
+          <figure class="onda">
+            <figcaption>
+              <span class="etiqueta">Micrófono</span>
+              <span class="valor" id="micro-estado">en espera</span>
+            </figcaption>
+            <canvas id="onda-micro" height="72" aria-label="Onda del micrófono"></canvas>
+          </figure>
+          <figure class="onda">
+            <figcaption>
+              <span class="etiqueta">Voz de HAL</span>
+              <span class="valor" id="hal-estado">en espera</span>
+            </figcaption>
+            <canvas id="onda-hal" height="72" aria-label="Onda de la voz de HAL"></canvas>
+          </figure>
+        </div>
+
+        <div class="ficha">
+          <div class="dato">
+            <span>Modelo</span>
+            <strong id="ficha-modelo">—</strong>
+          </div>
+          <div class="dato">
+            <span>Sesión</span>
+            <strong id="ficha-sesion">—</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="conversacion" aria-label="Conversación con HAL9000">
+        <div class="barra">
+          <h2>Conversación</h2>
+          <button type="button" id="borrar" class="boton-fantasma">Borrar memoria</button>
+        </div>
+
+        <div id="mensajes" class="mensajes" aria-live="polite">
+          <div class="vacio" id="vacio">
+            <p class="vacio-titulo">HAL9000 está en línea</p>
+            <p class="vacio-texto">Escribe aquí o háblale en voz alta. La voz y el texto comparten la misma memoria.</p>
+          </div>
+        </div>
+
+        <div class="pensando" id="pensando" hidden>
+          <span class="puntos" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>HAL está pensando…</span>
+        </div>
+
+        <form id="formulario" class="entrada" autocomplete="off">
+          <textarea id="texto" rows="1" placeholder="Escribe a HAL…" aria-label="Mensaje para HAL"></textarea>
+          <button type="submit" id="enviar" class="boton">Enviar</button>
+        </form>
+      </section>
+
+    </main>
+
+    <footer class="pie">
+      <span>HAL9000 · local · 127.0.0.1</span>
+      <span id="aviso" class="aviso"></span>
+    </footer>
+
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

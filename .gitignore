@@ -1,0 +1,46 @@
+# ---------------------------------------------------------------------------
+# Datos de ejecución: nunca se versionan.
+# Contienen sesiones, logs, capturas, el perfil de Chrome, la contraseña del
+# servidor y el estado del reproductor.
+# ---------------------------------------------------------------------------
+datos/*
+!datos/hal/
+!datos/hal/.gitkeep
+
+datos/servidor_password.txt
+datos/navegador/
+datos/capturas/
+datos/tts/
+datos/musica/
+datos/sesion_hal.txt
+datos/sesion_anterior_*.json
+datos/cola_ultimo_ts.txt
+datos/*.log
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# ---------------------------------------------------------------------------
+# Copias de seguridad y temporales
+# ---------------------------------------------------------------------------
+*.bak
+*.bak.*
+*.tar
+*.tar.gz
+*.tar.zst
+*.tmp
+*~
+
+# ---------------------------------------------------------------------------
+# Entorno
+# ---------------------------------------------------------------------------
+.env
+.env.*
+.DS_Store

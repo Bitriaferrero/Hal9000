@@ -1,0 +1,273 @@
+#!/usr/bin/env bash
+# hal_musica — reproductor de música para HAL9000.
+#
+# Uso:
+#   hal_musica play "Queen Bohemian Rhapsody"   busca en YouTube y reproduce
+#   hal_musica play https://...                 reproduce una URL
+#   hal_musica play /ruta/archivo.mp3           reproduce un archivo local
+#   hal_musica pause | resume | toggle
+#   hal_musica stop
+#   hal_musica status
+#   hal_musica volume 65
+#
+# mpv queda en segundo plano (setsid) y se controla por su socket IPC.
+# yt-dlp se pasa explícitamente a mpv con ytdl_hook-ytdl_path.
+
+set -uo pipefail
+
+BASE="$HOME/1_HAL_OPENCODE/datos/musica"
+SOCK="$BASE/mpv.sock"
+PIDF="$BASE/mpv.pid"
+LOG="$BASE/mpv.log"
+YTDLP="$HOME/.voz-opencode/venv/bin/yt-dlp"
+
+mkdir -p "$BASE"
+
+# --- utilidades ------------------------------------------------------------
+
+ipc() {
+    # ipc '<comando json>'  -> imprime la respuesta de mpv (si la hay)
+    python3 - "$SOCK" "$1" <<'PY'
+import json, socket, sys
+
+ruta, comando = sys.argv[1], sys.argv[2]
+try:
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.settimeout(2.0)
+    s.connect(ruta)
+    s.sendall((json.dumps({"command": json.loads(comando)}) + "\n").encode())
+    try:
+        datos = s.recv(65536)
+    except Exception:
+        datos = b""
+    s.close()
+    sys.stdout.write(datos.decode("utf-8", "replace"))
+except Exception:
+    sys.exit(1)
+PY
+}
+
+propiedad() {
+    # propiedad pause  -> imprime el valor o nada
+    ipc "[\"get_property\", \"$1\"]" 2>/dev/null |
+        python3 -c 'import json,sys
+try:
+    d = json.load(sys.stdin)
+    v = d.get("data")
+    if v is None:
+        raise SystemExit(1)
+    print(v)
+except Exception:
+    raise SystemExit(1)'
+}
+
+vivo() {
+    local pid
+    pid="$(cat "$PIDF" 2>/dev/null || true)"
+    [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null
+}
+
+parar_silencioso() {
+    local pid
+    pid="$(cat "$PIDF" 2>/dev/null || true)"
+    if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+        ipc '["quit"]' >/dev/null 2>&1 || true
+        for _ in 1 2 3 4 5; do
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 0.3
+        done
+        kill -0 "$pid" 2>/dev/null && kill -TERM "$pid" 2>/dev/null
+        sleep 0.4
+        kill -0 "$pid" 2>/dev/null && kill -KILL "$pid" 2>/dev/null
+    fi
+    rm -f "$PIDF" "$SOCK"
+}
+
+tiempo() {
+    # segundos -> m:ss
+    local s="${1:-0}"
+    python3 -c 'import sys
+try:
+    t = int(float(sys.argv[1]))
+except Exception:
+    t = 0
+print("%d:%02d" % (t // 60, t % 60))' "$s"
+}
+
+# --- acciones --------------------------------------------------------------
+
+accion_play() {
+    local consulta="$*"
+    if [ -z "${consulta// }" ]; then
+        echo "Dime qué quieres escuchar."
+        exit 2
+    fi
+
+    parar_silencioso
+    : > "$LOG"
+
+    local objetivo
+    case "$consulta" in
+        http://*|https://*)
+            objetivo="$consulta"
+            ;;
+        /*|~/*)
+            objetivo="$consulta"
+            ;;
+        *)
+            if [ -f "$consulta" ]; then
+                objetivo="$consulta"
+            else
+                objetivo="ytdl://ytsearch1:$consulta"
+            fi
+            ;;
+    esac
+
+    setsid mpv \
+        --no-video \
+        --force-window=no \
+        --input-ipc-server="$SOCK" \
+        --ytdl-format="bestaudio/best" \
+        --script-opts="ytdl_hook-ytdl_path=$YTDLP" \
+        --cache=yes \
+        --demuxer-max-bytes=64MiB \
+        --volume=70 \
+        "$objetivo" >>"$LOG" 2>&1 < /dev/null &
+    echo $! > "$PIDF"
+
+    # Dar unos segundos a que mpv arranque y resuelva el enlace.
+    local i
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        sleep 0.5
+        if ! vivo; then
+            echo "No he podido reproducir «$consulta»."
+            tail -n 3 "$LOG" 2>/dev/null | sed 's/^/  /'
+            rm -f "$PIDF" "$SOCK"
+            exit 1
+        fi
+        [ -S "$SOCK" ] && break
+    done
+
+    if [ -S "$SOCK" ]; then
+        echo "Poniendo «$consulta»."
+    else
+        echo "Reproductor lanzado para «$consulta», pero aún está cargando."
+    fi
+}
+
+accion_stop() {
+    if vivo; then
+        parar_silencioso
+        echo "Música parada."
+    else
+        rm -f "$PIDF" "$SOCK"
+        echo "No había música sonando."
+    fi
+}
+
+accion_pause() {
+    if ! vivo; then
+        echo "No hay música sonando."
+        exit 1
+    fi
+    if ipc '["set_property", "pause", true]' >/dev/null 2>&1; then
+        echo "Música en pausa."
+    else
+        echo "No he podido pausar la música."
+        exit 1
+    fi
+}
+
+accion_resume() {
+    if ! vivo; then
+        echo "No hay música sonando."
+        exit 1
+    fi
+    if ipc '["set_property", "pause", false]' >/dev/null 2>&1; then
+        echo "Música reanudada."
+    else
+        echo "No he podido reanudar la música."
+        exit 1
+    fi
+}
+
+accion_toggle() {
+    if ! vivo; then
+        echo "No hay música sonando."
+        exit 1
+    fi
+    local pausa
+    pausa="$(propiedad pause 2>/dev/null || echo false)"
+    if [ "$pausa" = "True" ] || [ "$pausa" = "true" ]; then
+        accion_resume
+    else
+        accion_pause
+    fi
+}
+
+accion_status() {
+    if ! vivo; then
+        echo "No hay música sonando."
+        exit 0
+    fi
+    local titulo pausa pos dur vol
+    titulo="$(propiedad media-title 2>/dev/null || true)"
+    pausa="$(propiedad pause 2>/dev/null || echo False)"
+    pos="$(propiedad time-pos 2>/dev/null || echo 0)"
+    dur="$(propiedad duration 2>/dev/null || echo 0)"
+    vol="$(propiedad volume 2>/dev/null || echo 0)"
+
+    [ -z "$titulo" ] && titulo="(cargando)"
+    if [ "$pausa" = "True" ] || [ "$pausa" = "true" ]; then
+        echo "En pausa: $titulo ($(tiempo "$pos") de $(tiempo "$dur"))."
+    else
+        echo "Sonando: $titulo ($(tiempo "$pos") de $(tiempo "$dur"))."
+    fi
+    echo "Volumen: ${vol}%"
+}
+
+accion_volume() {
+    local nivel="${1:-}"
+    if ! vivo; then
+        echo "No hay música sonando."
+        exit 1
+    fi
+    if ! [[ "$nivel" =~ ^[0-9]+$ ]] || [ "$nivel" -gt 150 ]; then
+        echo "Uso: hal_musica volume 0-150"
+        exit 2
+    fi
+    if ipc "[\"set_property\", \"volume\", $nivel]" >/dev/null 2>&1; then
+        echo "Volumen al ${nivel}%."
+    else
+        echo "No he podido cambiar el volumen."
+        exit 1
+    fi
+}
+
+# --- entrada ---------------------------------------------------------------
+
+accion="${1:-status}"
+shift 2>/dev/null || true
+
+case "$accion" in
+    play|pon|reproduce|reproducir|musica|música) accion_play "$@" ;;
+    stop|para|parar|deten|detener|quita)         accion_stop ;;
+    pause|pausa|pausar)                          accion_pause ;;
+    resume|continua|continuar|sigue)             accion_resume ;;
+    toggle|alterna)                              accion_toggle ;;
+    status|estado|info)                          accion_status ;;
+    volume|volumen)                              accion_volume "$@" ;;
+    *)
+        cat <<'AYUDA'
+Uso:
+  hal_musica play "artista canción"   busca en YouTube y reproduce
+  hal_musica play URL                 reproduce una URL
+  hal_musica play ARCHIVO             reproduce un archivo local
+  hal_musica pause | resume | toggle
+  hal_musica stop
+  hal_musica status
+  hal_musica volume 0-150
+AYUDA
+        exit 2
+        ;;
+esac
