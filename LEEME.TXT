@@ -1,0 +1,213 @@
+HAL9000 - PUBLICAR EL REPOSITORIO EN GITHUB (PRIVADO)
+=====================================================
+
+Estado actual de este directorio
+--------------------------------
+  Rama:                  main
+  Commits:               4
+  Archivos versionados:  33
+  Remoto configurado:    ninguno todavia
+  Clave SSH:             ~/.ssh/id_rsa (ya existe)
+
+El repositorio solo contiene codigo y configuracion. Los datos de ejecucion,
+las contrasenas, el perfil de Chrome, las capturas, los historiales y los
+modelos estan excluidos por .gitignore.
+
+
+PASO 1 - Crear el repositorio en GitHub
+---------------------------------------
+  1. Entra en https://github.com/new
+  2. Nombre: hal9000  (o el que prefieras)
+  3. Marca la opcion "Private".
+  4. NO marques "Add a README", "Add .gitignore" ni "Choose a license":
+     este proyecto ya los tiene y chocarian con los locales.
+  5. Pulsa "Create repository".
+
+Veras una pagina con instrucciones. Ignoralas y usa las de este archivo.
+
+
+PASO 2 - Comprobar la clave SSH
+-------------------------------
+Ya tienes una clave en ~/.ssh/id_rsa.pub. Comprueba si esta dada de alta
+en GitHub:
+
+  ssh -T git@github.com
+
+Si responde "Hi TU_USUARIO! You've successfully authenticated", ya esta.
+
+Si responde "Permission denied (publickey)", anade la clave:
+
+  cat ~/.ssh/id_rsa.pub
+
+Copia toda la linea que empieza por "ssh-rsa" y pegala en:
+
+  GitHub -> foto de perfil -> Settings -> SSH and GPG keys -> New SSH key
+
+Vuelve a probar con "ssh -T git@github.com".
+
+
+PASO 3 - Conectar y subir
+-------------------------
+  cd ~/1_HAL_OPENCODE
+  git remote add origin git@github.com:TU_USUARIO/hal9000.git
+  git push -u origin main
+
+Cambia TU_USUARIO por tu nombre de usuario de GitHub. Si el repositorio se
+llama distinto, cambia tambien hal9000.
+
+La primera vez pedira confirmar la huella del servidor: escribe "yes".
+
+
+PASO 3-B - Alternativa por HTTPS con token
+------------------------------------------
+Si prefieres no usar SSH:
+
+  cd ~/1_HAL_OPENCODE
+  git remote add origin https://github.com/TU_USUARIO/hal9000.git
+  git push -u origin main
+
+Usuario: tu nombre de GitHub.
+Contrasena: un token, NO tu contrasena normal.
+
+Para crear el token:
+  GitHub -> Settings -> Developer settings -> Personal access tokens
+  -> Fine-grained tokens -> Generate new token
+  -> Repository access: Only select repositories -> hal9000
+  -> Permissions: Contents = Read and write
+  -> Generate y copia el token (solo se muestra una vez).
+
+
+PASO 4 - Comprobar que ha subido
+--------------------------------
+  cd ~/1_HAL_OPENCODE
+  git remote -v
+  git status
+  git log --oneline
+
+"git status" debe decir "nothing to commit, working tree clean".
+En GitHub veras los 33 archivos y los 4 commits.
+
+
+ANTES DE CADA PUSH - Revisar que no haya secretos
+-------------------------------------------------
+  cd ~/1_HAL_OPENCODE
+  git ls-files
+  git status --short
+
+No deben aparecer nunca:
+
+  datos/servidor_password.txt
+  datos/navegador/
+  datos/capturas/
+  datos/sesion_hal.txt
+  datos/sesion_anterior_*.json
+  datos/*.log
+  datos/tts/
+  datos/musica/
+  *.env, *.pem, *.key, id_rsa, id_ed25519
+
+Si alguno aparece por error:
+
+  git rm --cached RUTA_DEL_ARCHIVO
+  echo "RUTA_DEL_ARCHIVO" >> .gitignore
+  git commit -m "Quitar archivo sensible"
+  git push
+
+
+CAMBIOS POSTERIORES
+-------------------
+Cuando modifiques codigo o configuracion:
+
+  cd ~/1_HAL_OPENCODE
+  git status
+  git add -A
+  git commit -m "Descripcion breve del cambio"
+  git push
+
+Si solo quieres subir un archivo:
+
+  git add RUTA
+  git commit -m "Descripcion"
+  git push
+
+
+SI GITHUB YA TIENE COMMITS
+--------------------------
+Pasa si al crear el repositorio marcaste "Add a README" o una licencia.
+Entonces el remoto tiene un commit que tu no tienes:
+
+  git pull --rebase origin main
+  git push -u origin main
+
+Si hay conflictos en README, conserva el local:
+
+  git checkout --ours README.md
+  git add README.md
+  git rebase --continue
+  git push
+
+
+ERRORES COMUNES
+---------------
+"remote origin already exists"
+  git remote set-url origin git@github.com:TU_USUARIO/hal9000.git
+
+"Permission denied (publickey)"
+  La clave publica no esta en GitHub. Ver PASO 2.
+
+"Authentication failed"
+  Token caducado o sin permiso Contents: Read and write.
+
+"Updates were rejected because the remote contains work..."
+  git pull --rebase origin main
+  git push
+
+"Host key verification failed"
+  ssh -T git@github.com y acepta la huella con "yes".
+
+
+QUE NO SE SUBE NUNCA
+--------------------
+  - La copia completa de ~/Copias_HAL/*.tar.zst
+    Contiene contrasenas, cookies, credenciales y tu huella de voz.
+    Guardala en un disco externo, no en GitHub.
+
+  - Los modelos de voz (vosk, Piper, campplus) y el entorno virtual.
+    Pesan mas de 1 GB y se recrean con ./instalar.sh.
+
+  - El binario de OpenCode (~/.opencode/bin/opencode, 230 MB).
+    GitHub rechaza archivos de mas de 100 MB.
+
+  - El perfil de Chrome de datos/navegador (150 MB), con tus sesiones.
+
+
+COPIAS DE SEGURIDAD
+-------------------
+Repositorio en GitHub = copia del codigo.
+Copia completa local = todo, incluido lo que no va a GitHub:
+
+  cd ~/1_HAL_OPENCODE
+  ./bin/copia_completa.sh
+  ./bin/copia_completa.sh /media/tu_disco_externo
+
+Verificar una copia:
+
+  sha256sum -c ~/Copias_HAL/hal_completo_FECHA.tar.zst.sha256
+
+Restaurar en el mismo usuario:
+
+  tar --zstd -xf ~/Copias_HAL/hal_completo_FECHA.tar.zst -C "$HOME"
+
+
+NOTA SOBRE PRIVACIDAD
+---------------------
+Aunque el repositorio sea privado, GitHub guarda el codigo en sus servidores.
+PLAN.md menciona rutas y detalles de este equipo. Si prefieres no publicarlo,
+puedes excluirlo antes del push:
+
+  git rm --cached PLAN.md
+  echo "PLAN.md" >> .gitignore
+  git commit -m "No publicar el plan interno"
+  git push
+
+El archivo seguira en tu disco, solo dejara de estar en el repositorio.
