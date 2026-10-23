@@ -976,19 +976,18 @@ Incluye `1_HAL_OPENCODE`, `.voz-opencode`, `.opencode`, `.config/opencode`,
 `.local/share/opencode` y los enlaces de `.local/bin`. Contiene credenciales y
 datos biométricos, así que **no se sube a ningún sitio**.
 
-Resultado de la primera copia:
+Cada copia ocupa unos 670 MB y deja junto al archivo un `.sha256` para
+comprobar su integridad:
 
-| Dato | Valor |
-|---|---|
-| Archivo | `~/Copias_HAL/hal_completo_20261023-232002.tar.zst` |
-| Tamaño | 670 MB |
-| Entradas | 15 745 |
-| SHA-256 | `eb35642426a56043fdb5d61ad9155b1e4b7fc2837280a532b4bc845da76e8d1b` |
+```bash
+ls -lh ~/Copias_HAL/
+sha256sum -c ~/Copias_HAL/hal_completo_*.sha256
+```
 
 Restaurar en el mismo usuario:
 
 ```bash
-tar --zstd -xf ~/Copias_HAL/hal_completo_20261023-232002.tar.zst -C "$HOME"
+tar --zstd -xf ~/Copias_HAL/hal_completo_FECHA.tar.zst -C "$HOME"
 ```
 
 El venv guarda rutas absolutas, así que la restauración funciona con el mismo
