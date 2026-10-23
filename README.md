@@ -21,6 +21,8 @@ Todo escucha solo en `127.0.0.1`. No hay servicios expuestos a la red.
 ├── requirements.txt        dependencias de HAL
 ├── requirements-voz.txt    dependencias del daemon de voz
 ├── instalar.sh             instalación reproducible en un equipo nuevo
+├── COMANDOS.TXT            ejemplos de órdenes por voz y por texto
+├── LEEME.TXT               cómo publicar el repositorio en GitHub
 └── PLAN.md                 historial de fases y decisiones
 ```
 
