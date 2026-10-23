@@ -44,3 +44,7 @@ venv/
 .env
 .env.*
 .DS_Store
+
+# Archivo de errores de arranque (pruebas locales)
+RESULTADO.txt
+RESULTADO.TXT
