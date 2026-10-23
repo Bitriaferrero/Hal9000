@@ -1,0 +1,175 @@
+HAL9000 - COMANDOS DE VOZ
+=========================
+
+COMO HABLARLE
+-------------
+  - Empieza por "HAL" para que sepa que te diriges a el.
+  - Una orden por frase. Si pides dos cosas a la vez, puede perderse.
+  - Habla normal, sin gritar. El micro esta siempre escuchando.
+  - Espera a que termine de responder antes de la siguiente orden.
+  - Si no te entiende, repite mas despacio o cambia el orden de las palabras.
+  - Tambien puedes escribirle en la ventana, en el cuadro de texto.
+
+Los ejemplos siguientes funcionan por voz y por texto.
+
+
+MUSICA
+------
+  "HAL, pon musica de Queen."
+  "HAL, pon Bohemian Rhapsody."
+  "HAL, pon algo de los Beatles."
+  "HAL, pon jazz tranquilo para cenar."
+  "HAL, pon musica de los 80."
+  "HAL, pon esta cancion: https://www.youtube.com/watch?v=..."
+  "HAL, pausa la musica."
+  "HAL, continua con la musica."
+  "HAL, quita la musica."
+  "HAL, que esta sonando?"
+  "HAL, ponlo al cuarenta por ciento."
+  "HAL, sube un poco la musica."
+
+La musica sigue sonando en segundo plano aunque sigas hablando con el.
+Si pides otra cancion, sustituye la anterior.
+
+
+NOTICIAS Y ACTUALIDAD
+---------------------
+  "HAL, dame las noticias de hoy."
+  "HAL, cuales son los titulares de hoy?"
+  "HAL, que ha pasado con las elecciones?"
+  "HAL, buscame la ultima noticia de tecnologia."
+  "HAL, que se dice hoy del precio de la luz?"
+  "HAL, busca en internet informacion sobre ..."
+  "HAL, quien es ...?"
+  "HAL, que es ...?"
+  "HAL, a cuanto esta el bitcoin hoy?"
+
+
+TIEMPO
+------
+  "HAL, que tiempo hace hoy?"
+  "HAL, va a llover manana?"
+  "HAL, que temperatura hace en Sevilla?"
+  "HAL, como va a estar el fin de semana?"
+
+
+ABRIR APLICACIONES
+------------------
+  "HAL, abre Firefox."
+  "HAL, abre Chrome."
+  "HAL, abre Visual Studio Code."
+  "HAL, abre LibreOffice."
+  "HAL, abre la calculadora."
+  "HAL, abre el explorador de archivos."
+  "HAL, abre el reproductor de video."
+  "HAL, abre la carpeta Documentos."
+  "HAL, abre YouTube."
+  "HAL, abre esta pagina: ..."
+
+Si no sabe el nombre exacto de una aplicacion, se lo puedes decir tal cual
+aparece en el menu, o pedirle que mire las que hay instaladas.
+
+
+CREAR CARPETAS Y ARCHIVOS
+-------------------------
+  "HAL, crea una carpeta llamada Ideas en Documentos."
+  "HAL, crea una carpeta Proyecto dentro de Escritorio."
+  "HAL, crea un archivo notas.txt en Documentos."
+  "HAL, crea un archivo en el Escritorio que se llame lista.txt y escribe
+   tres tareas pendientes."
+  "HAL, escribe en notas.txt: comprar pan, llamar al fontanero."
+  "HAL, anade a notas.txt una linea que diga revisar el correo."
+  "HAL, cambia el contenido de notas.txt por ..."
+  "HAL, hazme un resumen de esta tarde en un archivo."
+
+
+LEER Y BUSCAR
+-------------
+  "HAL, que hay en la carpeta AUDITORIA?"
+  "HAL, lee el archivo notas.txt."
+  "HAL, que pone en el ultimo informe de AUDITORIA?"
+  "HAL, busca la palabra presupuesto en Documentos."
+  "HAL, busca archivos que se llamen informe."
+  "HAL, en que archivo aparece la palabra nmap?"
+  "HAL, cuantos archivos hay en Descargas?"
+  "HAL, dime los archivos de TOOLS ordenados por fecha."
+  "HAL, busca en Proyectos los archivos que hablen de wifi."
+  "HAL, resume el archivo ... en tres frases."
+
+
+COPIAR, MOVER Y RENOMBRAR
+-------------------------
+  "HAL, copia notas.txt a la carpeta Ideas."
+  "HAL, copia el informe a Documentos."
+  "HAL, mueve ese archivo a la carpeta Proyectos."
+  "HAL, renombra notas.txt como ideas.txt."
+  "HAL, haz una copia de seguridad de la carpeta Documentos/HAL."
+
+HAL no borra nada: si quieres quitar algo, tendras que hacerlo tu.
+
+
+SISTEMA
+-------
+  "HAL, que hora es?"
+  "HAL, que dia es hoy?"
+  "HAL, cuanto espacio libre queda?"
+  "HAL, cuanta memoria RAM estoy usando?"
+  "HAL, como esta la CPU?"
+  "HAL, cuanto lleva encendido el equipo?"
+  "HAL, como esta la bateria?"
+  "HAL, que temperatura tiene el procesador?"
+  "HAL, sube el volumen."
+  "HAL, baja el volumen."
+  "HAL, silencia el sonido."
+  "HAL, que procesos consumen mas?"
+
+
+ORGANIZAR Y RESUMIR
+-------------------
+  "HAL, hazme una lista de los archivos de Documentos."
+  "HAL, dime que hay en Descargas y cuales son los mas recientes."
+  "HAL, crea un indice en Documentos con los nombres de la carpeta Proyectos."
+  "HAL, agrupa en un archivo las ideas que te he dicho esta tarde."
+  "HAL, lee estos tres archivos y dime en que se diferencian."
+
+
+EJEMPLOS COMBINADOS
+-------------------
+  "HAL, pon musica de Queen y dime las noticias de hoy."
+  "HAL, baja la musica y sube el volumen del sistema."
+  "HAL, crea la carpeta Ideas y dentro un archivo con tres propuestas."
+  "HAL, busca presupuesto en Documentos y resumelo."
+
+Si pides dos cosas, contesta a la segunda y la musica sigue sonando.
+
+
+LO QUE NO PUEDE HACER
+---------------------
+  - Borrar archivos o carpetas. No tiene permiso y no lo intentara.
+  - Leer 0_PASSWORDS, .ssh, .gnupg, .env, contrasenas, claves ni tokens.
+  - Entrar en carpetas ocultas (las que empiezan por punto).
+  - Modificar su propio codigo o su configuracion.
+  - Ejecutar comandos arbitrarios, instalar programas o usar sudo.
+  - Enviar tus datos personales a internet.
+  - Controlar el correo, WhatsApp ni el telefono.
+
+Si le pides algo de esta lista, te lo dira en una frase y te propondra una
+alternativa.
+
+
+SI ALGO FALLA
+-------------
+  "HAL, no te he entendido."
+  "HAL, repite eso."
+  "HAL, mas despacio."
+  "HAL, explicalo en una frase."
+  "HAL, que has hecho exactamente?"
+
+CONSEJOS
+--------
+  - Si una palabra se repite mal (nombres propios, siglas), deletreala o
+    escribela en la ventana.
+  - Las carpetas con tilde o enye funcionan, pero es mas fiable decir el
+    nombre sin tildes.
+  - Para musica, di el artista y la cancion; si solo dices el artista,
+    elige la mas conocida.
