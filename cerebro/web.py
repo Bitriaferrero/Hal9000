@@ -6,6 +6,10 @@ Sirve `web/` por HTTP y la conversación por WebSocket en `/ws`, todo en
 
 import asyncio
 import json
+import re
+import shutil
+import socket
+import subprocess
 import mimetypes
 import threading
 import time
@@ -20,6 +24,16 @@ from .salida import escribir_say
 
 BASE = Path(__file__).resolve().parent.parent
 WEB = BASE / "web"
+
+GESTOS_VALIDOS = {
+    "puno", "palma", "pinza", "pulgar-arriba", "pulgar-abajo",
+    "uve", "tres-dedos", "barrido",
+}
+FUNCIONES_VALIDAS = {
+    "nada", "silenciar", "subir", "bajar", "volumen",
+    "captura", "play", "siguiente", "anterior", "abrir",
+}
+RE_COMANDO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
 
 TIPOS = {
     ".html": "text/html; charset=utf-8",
@@ -81,6 +95,7 @@ class WebHAL:
             daemon = Path(config["daemon"]["dir"]).expanduser()
             ruta_say = daemon / "para_hablar.txt"
         self.ruta_say = Path(ruta_say)
+        self.ruta_gestos = BASE / "datos" / "hal" / "gestos.json"
 
         self.clientes = set()
         self.historial = []
@@ -233,6 +248,136 @@ class WebHAL:
 
     # -- turnos -------------------------------------------------------------
 
+    # -- gestos -------------------------------------------------------------
+
+    def _leer_gestos(self):
+        try:
+            datos = json.loads(self.ruta_gestos.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return {"version": 1, "gestos": []}
+        except Exception as e:
+            self.log("gestos ilegibles: %s" % e)
+            return {"version": 1, "gestos": [], "ilegible": True}
+        if isinstance(datos, dict) and isinstance(datos.get("gestos"), list):
+            return datos
+        return {"version": 1, "gestos": [], "ilegible": True}
+
+    def _guardar_gestos(self, datos):
+        if not isinstance(datos, dict) or not isinstance(datos.get("gestos"), list):
+            return False, "formato no válido"
+        limpios = []
+        for g in datos["gestos"]:
+            if not isinstance(g, dict):
+                return False, "formato no válido"
+            gid = g.get("id")
+            funcion = g.get("funcion")
+            comando = str(g.get("comando") or "").strip()
+            if gid not in GESTOS_VALIDOS:
+                return False, "gesto desconocido: %s" % gid
+            if funcion not in FUNCIONES_VALIDAS:
+                return False, "función desconocida: %s" % funcion
+            if funcion == "abrir" and not RE_COMANDO.match(comando):
+                return False, "comando no válido en %s" % gid
+            limpios.append({
+                "id": gid,
+                "activo": bool(g.get("activo", True)),
+                "funcion": funcion,
+                "comando": comando if funcion == "abrir" else "",
+            })
+        self.ruta_gestos.parent.mkdir(parents=True, exist_ok=True)
+        if self.ruta_gestos.exists():
+            shutil.copy2(self.ruta_gestos, self.ruta_gestos.with_suffix(".json.bak"))
+        self.ruta_gestos.write_text(
+            json.dumps({"version": 1, "gestos": limpios}, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        self.log("gestos guardados: " + " ".join(
+            "%s=%s%s" % (g["id"], g["funcion"], (":" + g["comando"]) if g["comando"] else "")
+            for g in limpios
+        ))
+        return True, ""
+
+    def _probar_comando(self, comando):
+        if not isinstance(comando, str) or not RE_COMANDO.match(comando):
+            return False, "comando no válido"
+        ruta = shutil.which(comando)
+        if not ruta:
+            return False, "no encuentro %s en el PATH" % comando
+        try:
+            subprocess.Popen(
+                [ruta],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            return True, ""
+        except Exception as e:
+            return False, "no se pudo abrir: %s" % e
+
+    def _mpv(self, comando):
+        ruta = BASE / "datos" / "musica" / "mpv.sock"
+        try:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.settimeout(1.5)
+            s.connect(str(ruta))
+            s.sendall((json.dumps({"command": comando}) + "\n").encode())
+            s.close()
+            return True, ""
+        except Exception as e:
+            return False, "mpv: %s" % e
+
+    def _ejecutar_gesto(self, funcion, comando):
+        if funcion == "silenciar":
+            cmd = ["wpctl", "set-mute", "@DEFAULT_AUDIO_SINK@", "toggle"]
+        elif funcion == "subir":
+            cmd = ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%+"]
+        elif funcion == "bajar":
+            cmd = ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-"]
+        elif funcion == "play":
+            cmd = [str(Path.home() / ".local" / "bin" / "hal_musica"), "toggle"]
+        elif funcion == "siguiente":
+            return self._mpv(["playlist_next"])
+        elif funcion == "anterior":
+            return self._mpv(["playlist_prev"])
+        elif funcion == "captura":
+            carpeta = Path.home() / "Imágenes"
+            carpeta.mkdir(exist_ok=True)
+            destino = carpeta / time.strftime("hal_%Y%m%d_%H%M%S.png")
+            cmd = ["grim", str(destino)]
+        elif funcion == "abrir":
+            ruta = shutil.which(comando or "")
+            if not ruta:
+                return False, "no encuentro %s en el PATH" % (comando or "")
+            cmd = [ruta]
+        elif funcion == "volumen":
+            return False, "el volumen continuo va por volumen_nivel"
+        else:
+            return False, "función no ejecutable"
+        try:
+            subprocess.Popen(
+                cmd,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            return True, ""
+        except Exception as e:
+            return False, str(e)
+
+    def _volumen(self, nivel):
+        try:
+            subprocess.run(
+                ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "%d%%" % nivel],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=1.5,
+            )
+        except Exception as e:
+            self.log("volumen: %s" % e)
+
     async def _turno(self, texto):
         async with self._turno_lock:
             await self.difundir({"tipo": "pensando", "activo": True})
@@ -299,6 +444,67 @@ class WebHAL:
                     self._limpiar_historial()
                     await self.difundir({"tipo": "limpiado"})
                     await self.difundir({"tipo": "estado", **await self._estado()})
+
+                elif tipo == "gestos_leer":
+                    leido = await asyncio.to_thread(self._leer_gestos)
+                    await ws.send(json.dumps({
+                        "tipo": "gestos_leer", "id": datos.get("id"), "ok": True,
+                        "gestos": leido.get("gestos", []),
+                        "ilegible": bool(leido.get("ilegible")),
+                    }, ensure_ascii=False))
+
+                elif tipo == "gestos_guardar":
+                    ok, error = await asyncio.to_thread(
+                        self._guardar_gestos, {"gestos": datos.get("gestos")}
+                    )
+                    await ws.send(json.dumps({
+                        "tipo": "gestos_guardar", "id": datos.get("id"),
+                        "ok": ok, "error": error,
+                        "ruta": str(self.ruta_gestos),
+                        "gestos": self._leer_gestos().get("gestos", []) if ok else [],
+                    }, ensure_ascii=False))
+
+                elif tipo == "gestos_probar":
+                    ok, error = await asyncio.to_thread(
+                        self._probar_comando, datos.get("comando")
+                    )
+                    await ws.send(json.dumps({
+                        "tipo": "gestos_probar", "id": datos.get("id"),
+                        "ok": ok, "error": error,
+                    }, ensure_ascii=False))
+
+                elif tipo == "gesto":
+                    gid = str(datos.get("gesto") or "")
+                    mapa = {
+                        g.get("id"): g
+                        for g in self._leer_gestos().get("gestos", [])
+                        if isinstance(g, dict)
+                    }
+                    g = mapa.get(gid)
+                    if g and g.get("activo") and g.get("funcion") not in (None, "nada"):
+                        ok, error = await asyncio.to_thread(
+                            self._ejecutar_gesto, g.get("funcion"), g.get("comando") or ""
+                        )
+                        self.log("gesto %s -> %s: %s" % (
+                            gid, g.get("funcion"), "ok" if ok else error
+                        ))
+                        await ws.send(json.dumps({
+                            "tipo": "gesto", "id": datos.get("id"), "gesto": gid,
+                            "funcion": g.get("funcion"), "ok": ok, "error": error,
+                        }, ensure_ascii=False))
+                    else:
+                        await ws.send(json.dumps({
+                            "tipo": "gesto", "id": datos.get("id"), "gesto": gid,
+                            "ok": False, "error": "sin asignar",
+                        }, ensure_ascii=False))
+
+                elif tipo == "volumen_nivel":
+                    try:
+                        nivel = int(datos.get("valor"))
+                    except (TypeError, ValueError):
+                        nivel = -1
+                    if 0 <= nivel <= 100:
+                        await asyncio.to_thread(self._volumen, nivel)
 
                 elif tipo == "estado":
                     await ws.send(

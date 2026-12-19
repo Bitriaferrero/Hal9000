@@ -1,0 +1,116 @@
+ESQUEMA DE HAL9000
+==================
+Resumen de piezas y para que sirve cada una.
+
+FLUJO DE VOZ
+------------
+
+  MICROFONO
+     |
+     |  sounddevice (PortAudio), 16 kHz mono
+     v
+  ffmpeg + RNNoise (arnndn)        quita ruido de fondo
+     |
+     v
+  faster-whisper "base"            voz -> texto en espanol (CPU, int8)
+     |
+     v
+  sherpa-onnx + CAM++              comprueba que la voz es la tuya
+     |
+     v
+  ~/.voz-opencode/comandos.jsonl   cola de ordenes
+     |
+     v
+  cerebro/puente.py                puente entre la voz y el agente
+     |
+     v
+  OpenCode + deepseek-v4.1         piensa y decide que hacer
+     |
+     +--> herramientas: leer/escribir archivos, buscar, abrir apps
+     +--> mpv + yt-dlp: musica
+     |
+     v
+  ~/.voz-opencode/para_hablar.txt  respuesta en texto
+     |
+     v
+  Piper (es_ES-sharvard-medium)    texto -> voz
+     |
+     v
+  pw-play (PipeWire)               suena por los altavoces
+
+
+PIEZAS
+------
+
+  NOMBRE                          QUE ES / QUE HACE
+  ------------------------------  ------------------------------------------
+  CEREBRO.py                      punto de entrada: arranca todo
+  arrancar.sh                     lanzador con el Python del venv
+  cerebro/supervisor.py           arranca y vigila servidor y daemon
+  cerebro/puente.py               voz -> agente -> voz
+  cerebro/opencode.py             cliente HTTP del servidor OpenCode
+  cerebro/web.py                  web local 127.0.0.1:8765 + WebSocket
+  cerebro/ondas.py                audio para las dos ondas de la ventana
+  cerebro/salida.py               escribe para_hablar.txt
+  cerebro/sesion.py               sesion persistente de conversacion
+  config.json                     puertos, modelo, audio y tiempos
+
+  OpenCode                        motor del agente (127.0.0.1:4096)
+  deepseek-v4.1-flash-free        modelo de lenguaje
+  opencode_config/opencode.jsonc  permisos del agente "hal"
+  opencode.db (SQLite)            historial y sesiones
+
+  sounddevice                     captura de microfono
+  ffmpeg + RNNoise                limpieza de ruido
+  faster-whisper                  reconocimiento de voz (Whisper)
+  sherpa-onnx + campplus.onnx     huella de voz (biometria)
+  Piper                           sintesis de voz
+  pw-play                         reproduccion de audio (PipeWire)
+
+  Chrome (modo app)               ventana HAL9000
+  web/index.html, app.js, css     ojo + dos ondas
+  websockets                      comunicacion ventana <-> servidor
+
+  mpv                             reproductor de musica
+  yt-dlp                          descarga/busca audio de YouTube
+  bin/hal_musica                  play, pause, stop, status, volumen
+
+  bin/copia_completa.sh           copia local de todo (tar.zst)
+  instalar.sh                     reinstalacion en otro equipo
+
+
+PROCESOS EN MARCHA
+------------------
+
+  CEREBRO.py        orquesta todo
+  opencode serve    servidor del agente, solo 127.0.0.1:4096
+  daemon.py         escucha, transcribe, verifica voz y habla
+  Chrome            ventana HAL9000
+
+
+DATOS
+-----
+
+  ~/1_HAL_OPENCODE                proyecto y configuracion
+  ~/.voz-opencode                 daemon, venv, modelos y voz
+  ~/.opencode/bin/opencode        binario del agente
+  ~/Documentos/HAL                carpeta de trabajo del agente
+  ~/Copias_HAL                    copias de seguridad completas
+
+
+MODELOS
+-------
+
+  Whisper "base"                  reconocimiento de voz
+  Piper es_ES-sharvard-medium     voz espanola
+  CAM++ (campplus.onnx)           huella de voz
+  RNNoise (rnnoise_model.rnn)     limpieza de ruido
+
+
+SEGURIDAD
+---------
+
+  - Todo escucha solo en 127.0.0.1.
+  - El agente no borra archivos ni ejecuta comandos arbitrarios.
+  - No entra en carpetas ocultas ni en 0_PASSWORDS.
+  - La huella de voz y las contrasenas nunca salen del equipo.

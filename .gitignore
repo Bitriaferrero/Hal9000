@@ -5,6 +5,7 @@
 # ---------------------------------------------------------------------------
 datos/*
 !datos/hal/
+datos/hal/*
 !datos/hal/.gitkeep
 
 datos/servidor_password.txt
@@ -32,6 +33,7 @@ venv/
 # ---------------------------------------------------------------------------
 *.bak
 *.bak.*
+*.antes-*
 *.tar
 *.tar.gz
 *.tar.zst
@@ -48,3 +50,6 @@ venv/
 # Archivo de errores de arranque (pruebas locales)
 RESULTADO.txt
 RESULTADO.TXT
+
+# Capturas de pantalla locales
+SCREENSHOOTS/

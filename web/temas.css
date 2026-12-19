@@ -1,0 +1,164 @@
+/* HAL9000 · temas de color
+   Se carga después de estilo.css y antes de vision.css.
+   No cambia ninguna regla existente: solo redefine variables y repite
+   las pocas reglas que llevan el ámbar escrito a mano. */
+
+/* -- paletas ------------------------------------------------------------- */
+
+:root,
+html[data-tema="ambar"] {
+  --ambar: #ffb000;
+  --ambar-claro: #ffd166;
+  --ambar-arriba: #ffc02e;
+  --ambar-tenue: rgba(255, 176, 0, 0.12);
+  --ambar-borde: rgba(255, 176, 0, 0.32);
+  --tema-rgb: 255, 176, 0;
+  --tema-hielo: #fff3c4;
+  --tema-sombra: #7a4300;
+  --tema-tinta: #1a1200;
+  --tema-nombre: "Ámbar";
+  --giro-ojo: 0deg;
+}
+
+html[data-tema="verde"] {
+  --ambar: #2fbf71;
+  --ambar-claro: #8ff0b6;
+  --ambar-arriba: #45d98a;
+  --ambar-tenue: rgba(47, 191, 113, 0.12);
+  --ambar-borde: rgba(47, 191, 113, 0.34);
+  --tema-rgb: 47, 191, 113;
+  --tema-hielo: #e6fff0;
+  --tema-sombra: #0c5a35;
+  --tema-tinta: #00150a;
+  --tema-nombre: "Verde";
+  --giro-ojo: 82deg;
+}
+
+html[data-tema="rojo"] {
+  --ambar: #ff4d4d;
+  --ambar-claro: #ffa3a3;
+  --ambar-arriba: #ff6b6b;
+  --ambar-tenue: rgba(255, 77, 77, 0.12);
+  --ambar-borde: rgba(255, 77, 77, 0.34);
+  --tema-rgb: 255, 77, 77;
+  --tema-hielo: #ffe8e6;
+  --tema-sombra: #6d1414;
+  --tema-tinta: #1a0303;
+  --tema-nombre: "Rojo";
+  --giro-ojo: -42deg;
+}
+
+/* -- reglas con el ámbar escrito a mano ---------------------------------- */
+
+body {
+  background:
+    radial-gradient(1100px 560px at 50% -12%, rgba(var(--tema-rgb), 0.07), transparent 62%),
+    radial-gradient(900px 500px at 100% 110%, rgba(var(--tema-rgb), 0.035), transparent 60%),
+    var(--fondo);
+}
+
+.marca-ojo {
+  background: radial-gradient(circle at 40% 35%, var(--tema-hielo), var(--ambar) 55%, var(--tema-sombra));
+  box-shadow: 0 0 14px rgba(var(--tema-rgb), 0.65);
+}
+
+.estado.ok .piloto {
+  box-shadow: 0 0 10px rgba(var(--tema-rgb), 0.85);
+}
+
+.ojo {
+  filter: drop-shadow(0 0 34px rgba(var(--tema-rgb), 0.14));
+}
+
+.ojo.hablando {
+  filter: drop-shadow(0 0 46px rgba(var(--tema-rgb), 0.26));
+}
+
+.ojo.pensando {
+  filter: drop-shadow(0 0 48px rgba(var(--tema-rgb), 0.22));
+}
+
+.ojo-modo.hablando,
+.ojo-modo.pensando {
+  background: rgba(var(--tema-rgb), 0.07);
+}
+
+.hal .burbuja {
+  background: linear-gradient(
+    180deg,
+    rgba(var(--tema-rgb), 0.075),
+    rgba(var(--tema-rgb), 0.028)
+  );
+  border-color: rgba(var(--tema-rgb), 0.16);
+}
+
+.hablar.sonando {
+  box-shadow: 0 0 16px rgba(var(--tema-rgb), 0.5);
+}
+
+.entrada textarea:focus {
+  box-shadow: 0 0 0 3px rgba(var(--tema-rgb), 0.08);
+}
+
+.boton {
+  background: linear-gradient(180deg, var(--ambar-arriba), var(--ambar));
+  color: var(--tema-tinta);
+}
+
+/* el ojo se dibuja en un canvas con ámbar fijo: se le gira el tono */
+.ojo canvas {
+  filter: hue-rotate(var(--giro-ojo));
+  transition: filter 0.45s ease;
+}
+
+/* -- selector de tema en la cabecera ------------------------------------- */
+
+.boton-tema {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 13px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: rgba(17, 19, 23, 0.7);
+  color: var(--tenue);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.25s, color 0.25s, background 0.25s;
+}
+
+.boton-tema:hover {
+  border-color: var(--ambar-borde);
+  color: var(--ambar-claro);
+  background: var(--ambar-tenue);
+}
+
+.tema-muestra {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ambar);
+  box-shadow: 0 0 10px rgba(var(--tema-rgb), 0.75);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.boton-tema:active {
+  transform: translateY(1px);
+}
+
+/* la cabecera agrupa estado y selector */
+.cabecera-derecha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .boton-tema span:last-child {
+    display: none;
+  }
+}

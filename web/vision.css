@@ -1,0 +1,321 @@
+/* HAL9000 · panel de visión (cámara)
+   Se carga después de estilo.css y de temas.css y solo añade lo nuevo.
+   Los colores salen de --tema-rgb, así que el panel cambia con el tema. */
+
+:root {
+  --tema-rgb: 255, 176, 0;
+}
+
+/* -- columna izquierda partida en vertical ------------------------------- */
+
+.columna {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 16px;
+}
+
+/* el bloque de siempre, algo más compacto para dejar sitio a la cámara */
+.columna .visual {
+  padding: 14px 16px 12px;
+  gap: 10px;
+}
+
+.columna .ojo {
+  width: min(28vh, 230px);
+}
+
+.columna .onda {
+  padding: 7px 11px 5px;
+}
+
+.columna .onda canvas {
+  height: 38px;
+}
+
+.columna .dato {
+  padding: 6px 10px;
+}
+
+/* -- panel de cámara ----------------------------------------------------- */
+
+.vision {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: linear-gradient(180deg, rgba(23, 26, 31, 0.88), rgba(13, 15, 18, 0.92));
+  box-shadow: 0 24px 60px -40px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.vision[data-estado="encendida"] {
+  border-color: var(--ambar-borde);
+}
+
+.vision-barra {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.vision-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.vision-titulo h2 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+.vision-punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--apagado);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+
+.vision[data-estado="encendida"] .vision-punto {
+  background: var(--ambar);
+  box-shadow: 0 0 10px rgba(var(--tema-rgb), 0.85);
+  animation: latido 2.4s ease-in-out infinite;
+}
+
+.vision-estado {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--apagado);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vision[data-estado="encendida"] .vision-estado {
+  color: var(--ambar-claro);
+}
+
+/* interruptor */
+
+.interruptor {
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 11px 5px 6px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: rgba(8, 9, 11, 0.55);
+  color: var(--tenue);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+
+.interruptor:hover {
+  border-color: var(--ambar-borde);
+  color: var(--ambar-claro);
+}
+
+.interruptor-pista {
+  position: relative;
+  width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  background: #24282f;
+  border: 1px solid #2f343c;
+  transition: background 0.22s, border-color 0.22s;
+}
+
+.interruptor-bola {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #6c727c;
+  transition: transform 0.22s ease, background 0.22s;
+}
+
+.interruptor[aria-checked="true"] {
+  border-color: var(--ambar-borde);
+  background: rgba(var(--tema-rgb), 0.1);
+  color: var(--ambar);
+}
+
+.interruptor[aria-checked="true"] .interruptor-pista {
+  background: rgba(var(--tema-rgb), 0.22);
+  border-color: var(--ambar-borde);
+}
+
+.interruptor[aria-checked="true"] .interruptor-bola {
+  transform: translateX(16px);
+  background: var(--ambar);
+  box-shadow: 0 0 10px rgba(var(--tema-rgb), 0.7);
+}
+
+.interruptor-texto {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* pantalla */
+
+.vision-pantalla {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 1px solid var(--borde-suave);
+  border-radius: 12px;
+  background: radial-gradient(120% 120% at 50% 30%, #0e1116, #060708 70%);
+  overflow: hidden;
+}
+
+.vision-pantalla video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  background: #060708;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.vision[data-estado="encendida"] .vision-pantalla video {
+  opacity: 1;
+}
+
+/* velo cuando está apagada o arrancando */
+
+.vision-velo {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px;
+  text-align: center;
+  background: radial-gradient(60% 60% at 50% 45%, rgba(var(--tema-rgb), 0.05), transparent 70%);
+  transition: opacity 0.3s;
+}
+
+.vision[data-estado="encendida"] .vision-velo {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.vision-ojo {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--tema-rgb), 0.28);
+  background: radial-gradient(circle at 42% 38%, rgba(255, 255, 255, 0.9), rgba(var(--tema-rgb), 0.35) 45%, rgba(var(--tema-rgb), 0.04) 70%);
+  box-shadow: 0 0 18px rgba(var(--tema-rgb), 0.18);
+  animation: latido 3.4s ease-in-out infinite;
+}
+
+.vision-aviso {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--apagado);
+  max-width: 260px;
+  line-height: 1.7;
+}
+
+/* esquinas de encuadre */
+
+.vision-esquinas i {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(var(--tema-rgb), 0.45);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.vision[data-estado="encendida"] .vision-esquinas i {
+  opacity: 1;
+}
+
+.vision-esquinas i:nth-child(1) { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-radius: 4px 0 0 0; }
+.vision-esquinas i:nth-child(2) { top: 8px; right: 8px; border-left: 0; border-bottom: 0; border-radius: 0 4px 0 0; }
+.vision-esquinas i:nth-child(3) { bottom: 8px; left: 8px; border-right: 0; border-top: 0; border-radius: 0 0 0 4px; }
+.vision-esquinas i:nth-child(4) { bottom: 8px; right: 8px; border-left: 0; border-top: 0; border-radius: 0 0 4px 0; }
+
+/* hud inferior */
+
+.vision-hud {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(232, 234, 237, 0.72);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+}
+
+.vision-hud[hidden] {
+  display: none;
+}
+
+.vision-directo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vision-directo i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff5a4a;
+  box-shadow: 0 0 8px rgba(255, 90, 74, 0.9);
+  animation: latido 1.8s ease-in-out infinite;
+}
+
+/* -- adaptación ---------------------------------------------------------- */
+
+@media (max-width: 980px) {
+  .columna {
+    grid-template-rows: auto auto;
+  }
+
+  .columna .ojo {
+    width: min(46vw, 260px);
+  }
+
+  .vision-pantalla {
+    min-height: 46vh;
+  }
+}

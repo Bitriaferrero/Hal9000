@@ -1,0 +1,60 @@
+/* HAL9000 · capa de gestos sobre la cámara */
+
+.vision-botones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vision-enlace {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--borde);
+  border-radius: 50%;
+  background: rgba(8, 9, 11, 0.55);
+  color: var(--tenue);
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s, background 0.2s, transform 0.35s;
+}
+
+.vision-enlace svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+
+.vision-enlace:hover {
+  border-color: var(--ambar-borde);
+  color: var(--ambar-claro);
+  background: var(--ambar-tenue);
+  transform: rotate(45deg);
+}
+
+.gestos-lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.gestos-detalle {
+  flex: 1 1 auto;
+  text-align: center;
+  color: var(--ambar-claro);
+  letter-spacing: 0.18em;
+  font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gestos-detalle.apagado {
+  color: rgba(232, 234, 237, 0.55);
+  font-weight: 400;
+}

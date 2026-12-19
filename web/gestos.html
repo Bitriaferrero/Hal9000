@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>HAL9000 · Gestos</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilo.css">
+  <link rel="stylesheet" href="/temas.css">
+  <link rel="stylesheet" href="/gestos.css">
+  <script>
+    try {
+      var guardado = localStorage.getItem("hal-tema");
+      if (guardado) document.documentElement.dataset.tema = guardado;
+    } catch (e) {}
+  </script>
+</head>
+<body class="pagina-gestos">
+
+  <div class="marco-gestos">
+
+    <header class="cabecera-gestos">
+      <div class="marca">
+        <span class="marca-ojo" aria-hidden="true"></span>
+        <h1>HAL<span>9000</span></h1>
+      </div>
+      <div class="titulo-gestos">
+        <h2>Gestos</h2>
+        <p>Asigna qué hace HAL con cada gesto de la mano</p>
+      </div>
+      <button type="button" id="tema" class="boton-tema" aria-label="Cambiar el color del tema">
+        <span class="tema-muestra" aria-hidden="true"></span>
+        <span id="tema-nombre">Ámbar</span>
+      </button>
+    </header>
+
+    <main>
+      <div class="lista" id="lista" aria-live="polite"></div>
+    </main>
+
+    <footer class="pie-gestos">
+      <span class="aviso" id="aviso" role="status"></span>
+      <div class="acciones">
+        <button type="button" id="restaurar" class="boton-fantasma">Restaurar</button>
+        <button type="button" id="guardar" class="boton">Guardar</button>
+      </div>
+    </footer>
+
+  </div>
+
+  <script src="/gestos.js"></script>
+  <script src="/temas.js"></script>
+</body>
+</html>
