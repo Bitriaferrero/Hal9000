@@ -5,7 +5,7 @@
 set -euo pipefail
 
 BASE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PY="$HOME/.voz-opencode/venv/bin/python"
+PY="$BASE/entorno/venv/bin/python"
 
 if [ ! -x "$PY" ]; then
     echo "No encuentro el entorno virtual en $PY"

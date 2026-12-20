@@ -2,7 +2,7 @@
 """Verificación de hablante (huella de voz) para el asistente.
 
 Usa sherpa-onnx + modelo CAM++ (embeddings de 192 dimensiones). La huella se
-guarda en ~/.voz-opencode/huella_voz.json y nunca sale del equipo.
+guarda en entorno/voz/huella_voz.json y nunca sale del equipo.
 
 Modos (fichero modo_verificacion.txt):
   off        -> no se verifica nada (comportamiento anterior)
@@ -18,12 +18,13 @@ import time
 
 import numpy as np
 
-BASE = os.path.expanduser("~/.voz-opencode")
-MODELO = os.path.join(BASE, "modelos_voz/campplus.onnx")
-HUELLA = os.path.join(BASE, "huella_voz.json")
-MODO = os.path.join(BASE, "modo_verificacion.txt")
-UMBRAL_FILE = os.path.join(BASE, "umbral_voz.txt")
-MUESTRAS = os.path.join(BASE, "muestras_voz")
+from rutas import DATOS, MODELOS
+
+MODELO = str(MODELOS / "campplus.onnx")
+HUELLA = str(DATOS / "huella_voz.json")
+MODO = str(DATOS / "modo_verificacion.txt")
+UMBRAL_FILE = str(DATOS / "umbral_voz.txt")
+MUESTRAS = str(DATOS / "muestras_voz")
 
 UMBRAL_DEFECTO = 0.42
 MIN_SEGUNDOS = 0.8          # por debajo de esto no se verifica (se acepta)
@@ -54,6 +55,7 @@ def leer_modo():
 def escribir_modo(modo):
     if modo not in ("off", "registrar", "bloquear"):
         raise ValueError("modo inválido: %r" % modo)
+    os.makedirs(os.path.dirname(MODO), exist_ok=True)
     tmp = MODO + ".tmp"
     with open(tmp, "w") as f:
         f.write(modo)

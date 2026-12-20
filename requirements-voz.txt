@@ -1,11 +1,11 @@
-# Dependencias del daemon de voz (~/.voz-opencode)
+# Dependencias del daemon de voz (se instalan en entorno/venv con ./instalar.sh)
 # Versiones probadas en este equipo (Python 3.14).
 numpy==2.5.2
 sounddevice==0.5.6
 vosk==0.3.45
 faster-whisper==1.2.1
 ctranslate2==4.8.2
-av==18.1.0
+av==18.1.1
 piper-tts==1.7.0
 sherpa-onnx==2.0.0
 onnxruntime==1.29.0

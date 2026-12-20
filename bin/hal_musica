@@ -15,11 +15,12 @@
 
 set -uo pipefail
 
-BASE="$HOME/1_HAL_OPENCODE/datos/musica"
+AQUI="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+BASE="$AQUI/datos/musica"
 SOCK="$BASE/mpv.sock"
 PIDF="$BASE/mpv.pid"
 LOG="$BASE/mpv.log"
-YTDLP="$HOME/.voz-opencode/venv/bin/yt-dlp"
+YTDLP="$AQUI/entorno/venv/bin/yt-dlp"
 
 mkdir -p "$BASE"
 

@@ -1,57 +1,67 @@
 # Verificación de voz (biometría) — cómo funciona y cómo tocarla
 
-Fecha: 2026-10-23
+Fecha: 2026-10-23 (rutas actualizadas 2026-12-20)
 
 ## Qué hace
 
 El daemon sigue igual (energía → captura → Whisper → comandos), pero entre la
-captura y Whisper hay ahora una comprobación de **quién habla**:
+captura y Whisper hay una comprobación de **quién habla**:
 
 1. Se dispara por energía (como antes).
 2. Se calcula un *embedding* de voz (modelo CAM++, 192 dimensiones).
-3. Se compara con tu huella (`huella_voz.json`) por similitud coseno.
-4. Según el resultado:
-   - **≥ 0,60** → pasa directo a Whisper.
-   - **0,50–0,60** → pasa a Whisper, pero se exige "HAL" explícito.
-   - **< 0,50** → se descarta sin gastar Whisper (TV, otras voces).
+3. Se compara con tu huella (`entorno/voz/huella_voz.json`) por similitud
+   coseno.
+4. Según el resultado y el modo:
+   - **modo `registrar`** → pasa siempre, solo apunta la similitud.
+   - **modo `bloquear`**:
+     - **≥ umbral** (0,42 por defecto) → pasa directo a Whisper.
+     - **umbral − 0,10 … umbral** → pasa a Whisper, pero se exige "HAL"
+       explícito.
+     - **< umbral − 0,10** → se descarta sin gastar Whisper (TV, otras voces).
+   - **modo `off`** → no se verifica nada.
 
-La voz de Piper, el modelo Whisper `base` y RNNoise **no se han tocado**.
+Si no hay modelo o huella, el daemon sigue funcionando sin verificación.
 
 ## Ficheros
 
+Todo lo generado vive dentro de `entorno/` (ignorado por Git):
+
 | Fichero | Para qué |
 |---|---|
-| `voz_biometria.py` | embeddings, similitud, modos y umbral |
-| `huella_voz.json` | tu huella (media de las muestras) |
-| `modelos_voz/campplus.onnx` | modelo de voz (27 MB, local) |
-| `muestras_voz/` | grabaciones del enrolamiento |
-| `modo_verificacion.txt` | `off`, `registrar` o `bloquear` |
-| `umbral_voz.txt` | umbral (0,60 actual) |
-| `enrolar.py` | grabar/rehacer la huella |
-| `voz_modo.py` | ver/cambiar modo y umbral |
+| `voz/voz_biometria.py` | embeddings, similitud, modos y umbral |
+| `voz/enrolar.py` | grabar/rehacer la huella |
+| `voz/voz_modo.py` | ver/cambiar modo y umbral |
+| `entorno/voz/huella_voz.json` | tu huella (media de las muestras) |
+| `entorno/modelos/campplus.onnx` | modelo de voz (27 MB, local) |
+| `entorno/voz/muestras_voz/` | grabaciones del enrolamiento |
+| `entorno/voz/modo_verificacion.txt` | `off`, `registrar` o `bloquear` |
+| `entorno/voz/umbral_voz.txt` | umbral (0,42 por defecto) |
 
 ## Comandos útiles
 
-```bash
-cd ~/.voz-opencode
+Ejecuta desde la carpeta del proyecto (`~/1_HAL_OPENCODE`):
 
+```bash
 # Ver estado
-./venv/bin/python voz_modo.py
+entorno/venv/bin/python voz/voz_modo.py
 
 # Cambiar modo
-./venv/bin/python voz_modo.py registrar   # solo apunta, no bloquea
-./venv/bin/python voz_modo.py bloquear    # solo tu voz
-./venv/bin/python voz_modo.py off         # desactivar
+entorno/venv/bin/python voz/voz_modo.py registrar   # solo apunta, no bloquea
+entorno/venv/bin/python voz/voz_modo.py bloquear    # solo tu voz
+entorno/venv/bin/python voz/voz_modo.py off         # desactivar
 
 # Ajustar umbral
-./venv/bin/python voz_modo.py umbral 0.55
+entorno/venv/bin/python voz/voz_modo.py umbral 0.55
 
 # Rehacer la huella (mejor con la TV baja/apagada y voz normal)
-./venv/bin/python enrolar.py
+entorno/venv/bin/python voz/enrolar.py
 
 # Probar la huella con una frase
-./venv/bin/python enrolar.py --probar
+entorno/venv/bin/python voz/enrolar.py --probar
 ```
+
+Si has migrado desde `~/.voz-opencode`, el instalador ya copió tu huella,
+muestras, modo y umbral a `entorno/voz/`.
 
 ## Enrolamiento
 
@@ -63,28 +73,16 @@ Consejos: TV baja/apagada, voz normal (sin gritar), distancia habitual.
 
 ## Si algo falla
 
-- **Te rechaza a ti** → baja el umbral a 0,55 o 0,50, o rehaz la huella.
-- **Pasa la TV** → sube el umbral a 0,65.
+- **Te rechaza a ti** → baja el umbral a 0,38 o 0,35, o rehaz la huella.
+- **Pasa la TV** → sube el umbral a 0,50 o 0,55.
 - **Se dispara con tu conversación normal** → el modo `bloquear` no evita que
   se transcriba tu voz; solo evita la de la TV. Si molesta, sube el umbral de
   energía o usa `off`.
-- **Ver valores** → `tail -f ~/.voz-opencode/daemon_log.txt` y busca
+- **Ver valores** → `tail -f entorno/voz/daemon_log.txt` y busca
   `Biometría (orden): aceptado|duda|rechazado sim=...`.
-
-## Revertir
-
-Copias de seguridad hechas antes de los cambios:
-
-```bash
-cp daemon.py.bak.20261023-190915 daemon.py
-cp ~/.config/opencode/plugins/voice.js.bak.20261023-190915 \
-   ~/.config/opencode/plugins/voice.js
-```
-
-Después, reiniciar el daemon. La biometría no afecta a los modelos ni a los
-comandos existentes.
 
 ## Privacidad
 
-Todo es local: el modelo, la huella y las muestras están en `~/.voz-opencode`.
-No se envía audio a ningún servicio.
+Todo es local: el modelo, la huella y las muestras están en `entorno/`
+(concretamente `entorno/modelos/campplus.onnx` y `entorno/voz/`). No se envía
+audio a ningún servicio y `entorno/` no se sube a Git.

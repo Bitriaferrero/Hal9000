@@ -31,24 +31,27 @@ import tempfile
 import time
 import wave
 
-BASE = os.path.expanduser("~/.voz-opencode")
-if BASE not in sys.path:
-    sys.path.insert(0, BASE)
+DIR = os.path.dirname(os.path.abspath(__file__))
+if DIR not in sys.path:
+    sys.path.insert(0, DIR)
+from rutas import DATOS, MODELOS, VENV  # noqa: E402
 from voz_biometria import (VerificadorVoz, leer_modo, escribir_modo,  # noqa: E402
                            leer_umbral)
 
-PIPER_BIN = os.path.join(BASE, "venv/bin/piper")
-PIPER_MODEL = os.path.join(BASE, "voices/es_ES-sharvard-medium.onnx")
-PIPER_CONFIG = os.path.join(BASE, "voices/es_ES-sharvard-medium.onnx.json")
+BASE = str(DATOS)
+PIPER_BIN = str(VENV / "bin/piper")
+PIPER_MODEL = str(MODELOS / "es_ES-sharvard-medium.onnx")
+PIPER_CONFIG = str(MODELOS / "es_ES-sharvard-medium.onnx.json")
 PIPER_SPEAKER = "1"  # es_ES-sharvard-medium: 0 = M, 1 = F
-RNNOISE_MODEL = os.path.join(BASE, "voices/rnnoise_model.rnn")
+RNNOISE_MODEL = str(MODELOS / "rnnoise_model.rnn")
+WHISPER_DIR = str(MODELOS / "whisper")
 QUEUE_FILE = os.path.join(BASE, "comandos.jsonl")
 SAY_FILE = os.path.join(BASE, "para_hablar.txt")
 ESTADO_FILE = os.path.join(BASE, "estado.txt")
 PID_FILE = os.path.join(BASE, "daemon.pid")
 LISTA_HOME = os.path.join(BASE, "lista_home.txt")
 MAX_NOMBRES_HOME = 8
-YTDLP = os.path.join(BASE, "venv/bin/yt-dlp")
+YTDLP = str(VENV / "bin/yt-dlp")
 MUSICA_PID = os.path.join(BASE, "musica.pid")
 
 RATE = 16000
@@ -624,6 +627,8 @@ def main():
     ap.add_argument("--debug", action="store_true")
     args = ap.parse_args()
 
+    os.makedirs(BASE, exist_ok=True)
+
     if already_running():
         log("Ya hay otro daemon corriendo. Saliendo.")
         sys.exit(0)
@@ -635,7 +640,9 @@ def main():
     import sounddevice as sd
     from faster_whisper import WhisperModel
 
-    whisper = WhisperModel("base", device="cpu", compute_type="int8")
+    os.makedirs(WHISPER_DIR, exist_ok=True)
+    whisper = WhisperModel("base", device="cpu", compute_type="int8",
+                           download_root=WHISPER_DIR)
     verificador = VerificadorVoz()
     if verificador.disponible:
         log("Biometría lista: modo=%s perfil=%s" %

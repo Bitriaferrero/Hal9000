@@ -49,6 +49,8 @@ class Puente:
         al_terminar=None,
     ):
         daemon = Path(os.path.expanduser(config["daemon"]["dir"]))
+        if not daemon.is_absolute():
+            daemon = BASE / daemon
         self.cola = (
             Path(dir_cola) / "comandos.jsonl" if dir_cola else daemon / "comandos.jsonl"
         )

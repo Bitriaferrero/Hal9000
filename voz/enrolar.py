@@ -4,10 +4,10 @@
 Graba varias frases con el mismo micrófono y el mismo formato que usa el
 daemon, calcula los embeddings (CAM++) y guarda la media en huella_voz.json.
 
-Uso:
-    ./venv/bin/python enrolar.py            # enrolar (6 frases)
-    ./venv/bin/python enrolar.py --probar   # probar la huella actual
-    ./venv/bin/python enrolar.py --activar  # pasar a modo bloquear
+Uso (desde la carpeta del proyecto):
+    entorno/venv/bin/python voz/enrolar.py            # enrolar (6 frases)
+    entorno/venv/bin/python voz/enrolar.py --probar   # probar la huella actual
+    entorno/venv/bin/python voz/enrolar.py --activar  # pasar a modo bloquear
 
 Las frases se piden EN VOZ ALTA con la misma voz del asistente, así que no
 hace falta mirar la pantalla: repite lo que oigas.
@@ -25,21 +25,22 @@ import wave
 
 import numpy as np
 
-BASE = os.path.expanduser("~/.voz-opencode")
-if BASE not in sys.path:
-    sys.path.insert(0, BASE)
+DIR = os.path.dirname(os.path.abspath(__file__))
+if DIR not in sys.path:
+    sys.path.insert(0, DIR)
 
+from rutas import DATOS, MODELOS, VENV  # noqa: E402
 from voz_biometria import (  # noqa: E402
     VerificadorVoz, MUESTRAS, leer_modo, escribir_modo, leer_umbral)
 
 RATE = 16000
 CHUNK = 4000
-PIPER = os.path.join(BASE, "venv/bin/piper")
-VOZ = os.path.join(BASE, "voices/es_ES-sharvard-medium.onnx")
+PIPER = str(VENV / "bin/piper")
+VOZ = str(MODELOS / "es_ES-sharvard-medium.onnx")
 VOZ_CFG = VOZ + ".json"
 SPEAKER = "1"
-BEEP = os.path.join(BASE, "beep.wav")
-VOSK_DIR = os.path.join(BASE, "vosk-model/vosk-model-small-es-0.42")
+BEEP = str(DATOS / "beep.wav")
+VOSK_DIR = str(MODELOS / "vosk-model-small-es-0.42")
 
 FRASES = [
     "HAL, qué hora es",

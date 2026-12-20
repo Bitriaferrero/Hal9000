@@ -1,0 +1,6 @@
+rnnoise_model.rnn
+=================
+Modelo de reducción de ruido para el filtro arnndn de ffmpeg.
+Origen: https://github.com/GregorR/rnnoise-models
+  (marathon-prescription-2018-08-29/mp.rnnn, renombrado a rnnoise_model.rnn)
+El repositorio original indica que los modelos no están sujetos a copyright.

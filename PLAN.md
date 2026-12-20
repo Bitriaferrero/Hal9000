@@ -1006,3 +1006,38 @@ git push -u origin main
 `gh` no está instalado; se puede usar git con clave SSH o instalar
 `github-cli`. Antes de publicar conviene revisar `PLAN.md`, que menciona rutas
 y detalles del equipo.
+
+---
+
+## 27. Despliegue autocontenido en `entorno/` (Arch Linux)
+
+Fecha: 2026-12-20
+
+HAL9000 se puede clonar en otra carpeta o en otro equipo Arch Linux x86_64 y
+desplegarse con `./instalar.sh`. Todo lo generado o descargado vive dentro de
+`entorno/` (ignorado por Git):
+
+- `entorno/venv/`: entorno Python del proyecto.
+- `entorno/modelos/`: Vosk, Piper `es_ES-sharvard-medium`, CAM++ (`campplus.onnx`),
+  RNNoise y Whisper `base`.
+- `entorno/voz/`: huella de voz, muestras, cola, logs, modos y `beep.wav`.
+- `entorno/opencode/opencode.jsonc`: configuración del agente generada desde
+  `opencode_config/opencode.jsonc.in` sustituyendo `__HAL_DIR__` por la ruta
+  real del proyecto.
+
+Decisiones:
+
+- El instalador comprueba los paquetes de Arch con `pacman` y ofrece
+  `--no-sistema` para no tocar el sistema.
+- Los modelos externos se descargan con URL fijas y verificación SHA-256.
+  `rnnoise_model.rnn` va incluido en `voz/recursos/` y el modelo local antiguo
+  de CAM++ se acepta como hash alternativo para la migración.
+- MediaPipe Tasks Vision 0.10.14 (`vision_bundle.mjs`, WASM y
+  `hand_landmarker.task`) va incluido en `web/vendor/mediapipe/` para que los
+  gestos funcionen sin internet.
+- Si existe `~/.voz-opencode`, el instalador migra datos compatibles que
+  falten. La instalación antigua no se borra automáticamente.
+- `cerebro/supervisor.py` resuelve las rutas relativas de `config.json` desde
+  la carpeta del proyecto y exige `entorno/opencode/opencode.jsonc`.
+- `bin/copia_completa.sh` incluye el proyecto completo con `entorno/` y las
+  credenciales/configuración de OpenCode; sigue siendo local y con secretos.

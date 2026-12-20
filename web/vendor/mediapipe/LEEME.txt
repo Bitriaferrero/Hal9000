@@ -1,0 +1,19 @@
+MediaPipe Tasks Vision (Hand Landmarker) incluido localmente
+===========================================================
+
+Versión fijada: @mediapipe/tasks-vision 0.10.14 (Apache-2.0)
+Origen JS/WASM:
+  https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-0.10.14.tgz
+Modelo:
+  hand_landmarker.task (float16/1)
+  https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+
+Archivos:
+  vision_bundle.mjs                 -> bundle JS de tasks-vision
+  wasm/                             -> runtime WASM (SIMD y no SIMD)
+  hand_landmarker.task              -> modelo de manos
+
+Así los gestos funcionan sin internet desde el primer arranque. Para
+actualizar MediaPipe en el futuro, sustituye estos archivos por los de la
+nueva versión y ajusta VENDOR en web/gestos_camara.js si cambia la ruta.
+LEEME-mediapipe.md es la documentación original del paquete.

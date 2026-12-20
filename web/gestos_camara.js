@@ -28,11 +28,10 @@
     [0, 17],
   ];
 
-  const VERSION = "0.10.14";
-  const CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + VERSION;
-  const MODELO =
-    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/" +
-    "hand_landmarker/float16/1/hand_landmarker.task";
+  // MediaPipe va incluido en web/vendor/mediapipe (misma versión que antes,
+  // 0.10.14) para que los gestos funcionen sin depender de internet.
+  const VENDOR = "/vendor/mediapipe";
+  const MODELO = VENDOR + "/hand_landmarker.task";
 
   const estado = {
     activo: false,
@@ -192,8 +191,8 @@
 
   async function cargarLandmarker() {
     if (estado.landmarker) return estado.landmarker;
-    const vision = await import(CDN + "/vision_bundle.mjs");
-    const archivos = await vision.FilesetResolver.forVisionTasks(CDN + "/wasm");
+    const vision = await import(VENDOR + "/vision_bundle.mjs");
+    const archivos = await vision.FilesetResolver.forVisionTasks(VENDOR + "/wasm");
     const opciones = (delegado) => ({
       baseOptions: { modelAssetPath: MODELO, delegate: delegado },
       runningMode: "VIDEO",

@@ -39,7 +39,10 @@ TIPOS = {
     ".html": "text/html; charset=utf-8",
     ".css": "text/css; charset=utf-8",
     ".js": "application/javascript; charset=utf-8",
+    ".mjs": "application/javascript; charset=utf-8",
     ".json": "application/json; charset=utf-8",
+    ".wasm": "application/wasm",
+    ".task": "application/octet-stream",
     ".svg": "image/svg+xml",
     ".png": "image/png",
     ".ico": "image/x-icon",
@@ -93,6 +96,8 @@ class WebHAL:
 
         if ruta_say is None:
             daemon = Path(config["daemon"]["dir"]).expanduser()
+            if not daemon.is_absolute():
+                daemon = BASE / daemon
             ruta_say = daemon / "para_hablar.txt"
         self.ruta_say = Path(ruta_say)
         self.ruta_gestos = BASE / "datos" / "hal" / "gestos.json"
@@ -335,7 +340,10 @@ class WebHAL:
         elif funcion == "bajar":
             cmd = ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-"]
         elif funcion == "play":
-            cmd = [str(Path.home() / ".local" / "bin" / "hal_musica"), "toggle"]
+            lanzador = BASE / "bin" / "hal_musica"
+            if not lanzador.exists():
+                lanzador = Path.home() / ".local" / "bin" / "hal_musica"
+            cmd = [str(lanzador), "toggle"]
         elif funcion == "siguiente":
             return self._mpv(["playlist_next"])
         elif funcion == "anterior":

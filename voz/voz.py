@@ -25,10 +25,12 @@ LANG = "es"
 MODEL_SIZE = os.environ.get("VOZ_MODEL", "base")
 
 
-VOICES_DIR = os.path.expanduser("~/.voz-opencode/voices")
-PIPER_BIN = os.path.expanduser("~/.voz-opencode/venv/bin/piper")
-PIPER_MODEL = os.path.join(VOICES_DIR, "es_ES-davefx-medium.onnx")
-PIPER_CONFIG = os.path.join(VOICES_DIR, "es_ES-davefx-medium.onnx.json")
+from rutas import MODELOS, VENV
+
+VOICES_DIR = str(MODELOS)
+PIPER_BIN = str(VENV / "bin/piper")
+PIPER_MODEL = os.path.join(VOICES_DIR, "es_ES-sharvard-medium.onnx")
+PIPER_CONFIG = os.path.join(VOICES_DIR, "es_ES-sharvard-medium.onnx.json")
 
 
 def speak(text):
@@ -109,7 +111,10 @@ def record_until_silent():
 
 
 def transcribe(audio):
-    model = WhisperModel(MODEL_SIZE, device="cpu", compute_type="int8")
+    whisper_dir = str(MODELOS / "whisper")
+    os.makedirs(whisper_dir, exist_ok=True)
+    model = WhisperModel(MODEL_SIZE, device="cpu", compute_type="int8",
+                         download_root=whisper_dir)
     segments, info = model.transcribe(audio, language=LANG, beam_size=5)
     text = " ".join(seg.text.strip() for seg in segments).strip()
     print(f"  ✍️  {'Transcribiendo...' if not text else 'Transcripción: ' + text}", flush=True)

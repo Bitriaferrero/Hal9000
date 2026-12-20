@@ -3,7 +3,7 @@
 Gestiona dos procesos:
 
 - `opencode serve` en localhost, con configuración aislada (sin plugins).
-- `daemon.py` de ~/.voz-opencode, sin modificarlo.
+- `voz/daemon.py` con el Python de `entorno/venv`.
 
 Si el daemon ya estaba en marcha, se adopta y no se toca al salir.
 """
@@ -29,7 +29,14 @@ def cargar_config(ruta=None):
 
 
 def _expandir(ruta):
-    return Path(os.path.expanduser(str(ruta)))
+    """Convierte una ruta de config.json en absoluta.
+
+    Las rutas relativas se resuelven desde la carpeta del proyecto, no desde
+    el directorio actual, para que funcione igual al arrancar desde cualquier
+    sitio.
+    """
+    ruta = Path(os.path.expanduser(str(ruta)))
+    return ruta if ruta.is_absolute() else BASE / ruta
 
 
 class Supervisor:
@@ -123,8 +130,14 @@ class Supervisor:
         if not binario.exists():
             raise RuntimeError("no existe el binario de OpenCode: %s" % binario)
 
+        dir_config = BASE / "entorno" / "opencode"
+        if not (dir_config / "opencode.jsonc").exists():
+            raise RuntimeError(
+                "falta entorno/opencode/opencode.jsonc; ejecuta ./instalar.sh"
+            )
+
         entorno = os.environ.copy()
-        entorno["OPENCODE_CONFIG_DIR"] = str(BASE / "opencode_config")
+        entorno["OPENCODE_CONFIG_DIR"] = str(dir_config)
         entorno["OPENCODE_SERVER_PASSWORD"] = self.password
 
         registro = open(self.dir_datos / "opencode_serve.log", "ab")
@@ -167,15 +180,19 @@ class Supervisor:
             return
         daemon = self.cfg["daemon"]
         dir_daemon = _expandir(daemon["dir"])
-        python = dir_daemon / daemon["python"]
-        script = dir_daemon / daemon["script"]
+        python = _expandir(daemon["python"])
+        script = _expandir(daemon["script"])
+        ruta_log = _expandir(daemon.get("log", dir_daemon / "daemon_log.txt"))
         if not python.exists() or not script.exists():
-            raise RuntimeError("no encuentro el daemon en %s" % dir_daemon)
+            raise RuntimeError(
+                "no encuentro el entorno del daemon; ejecuta ./instalar.sh"
+            )
 
         entorno = os.environ.copy()
         entorno["TMPDIR"] = str(self.dir_tts)
 
-        registro = open(dir_daemon / "daemon_log.txt", "ab")
+        ruta_log.parent.mkdir(parents=True, exist_ok=True)
+        registro = open(ruta_log, "ab")
         self.log("arrancando daemon de voz")
         self.proc_daemon = subprocess.Popen(
             [str(python), str(script)],
@@ -195,7 +212,7 @@ class Supervisor:
             if self.proc_daemon.poll() is not None:
                 break
             time.sleep(0.4)
-        raise RuntimeError("el daemon no arrancó. Revisa daemon_log.txt")
+        raise RuntimeError("el daemon no arrancó. Revisa %s" % ruta_log)
 
     def comprobar(self):
         modelo = self.cfg["modelo"]

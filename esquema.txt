@@ -18,7 +18,7 @@ FLUJO DE VOZ
   sherpa-onnx + CAM++              comprueba que la voz es la tuya
      |
      v
-  ~/.voz-opencode/comandos.jsonl   cola de ordenes
+  entorno/voz/comandos.jsonl       cola de ordenes
      |
      v
   cerebro/puente.py                puente entre la voz y el agente
@@ -30,7 +30,7 @@ FLUJO DE VOZ
      +--> mpv + yt-dlp: musica
      |
      v
-  ~/.voz-opencode/para_hablar.txt  respuesta en texto
+  entorno/voz/para_hablar.txt      respuesta en texto
      |
      v
   Piper (es_ES-sharvard-medium)    texto -> voz
@@ -45,7 +45,8 @@ PIEZAS
   NOMBRE                          QUE ES / QUE HACE
   ------------------------------  ------------------------------------------
   CEREBRO.py                      punto de entrada: arranca todo
-  arrancar.sh                     lanzador con el Python del venv
+  arrancar.sh                     lanzador con entorno/venv/bin/python
+  instalar.sh                     instalacion completa en Arch Linux
   cerebro/supervisor.py           arranca y vigila servidor y daemon
   cerebro/puente.py               voz -> agente -> voz
   cerebro/opencode.py             cliente HTTP del servidor OpenCode
@@ -57,7 +58,8 @@ PIEZAS
 
   OpenCode                        motor del agente (127.0.0.1:4096)
   deepseek-v4.1-flash-free        modelo de lenguaje
-  opencode_config/opencode.jsonc  permisos del agente "hal"
+  opencode_config/opencode.jsonc.in  plantilla de permisos del agente "hal"
+  entorno/opencode/opencode.jsonc    configuracion generada con la ruta real
   opencode.db (SQLite)            historial y sesiones
 
   sounddevice                     captura de microfono
@@ -68,7 +70,9 @@ PIEZAS
   pw-play                         reproduccion de audio (PipeWire)
 
   Chrome (modo app)               ventana HAL9000
-  web/index.html, app.js, css     ojo + dos ondas
+  web/index.html, app.js, css     ojo + dos ondas + temas
+  web/gestos*.js                  gestos con la camara
+  web/vendor/mediapipe/           MediaPipe 0.10.14 y modelo local (sin CDN)
   websockets                      comunicacion ventana <-> servidor
 
   mpv                             reproductor de musica
@@ -76,7 +80,9 @@ PIEZAS
   bin/hal_musica                  play, pause, stop, status, volumen
 
   bin/copia_completa.sh           copia local de todo (tar.zst)
-  instalar.sh                     reinstalacion en otro equipo
+  voz/                            daemon de voz, biometria y utilidades
+  voz/recursos/rnnoise_model.rnn  modelo de ruido incluido en el repo
+  entorno/                        venv, modelos, voz y config (ignorado)
 
 
 PROCESOS EN MARCHA
@@ -91,9 +97,13 @@ PROCESOS EN MARCHA
 DATOS
 -----
 
-  ~/1_HAL_OPENCODE                proyecto y configuracion
-  ~/.voz-opencode                 daemon, venv, modelos y voz
-  ~/.opencode/bin/opencode        binario del agente
+  ~/1_HAL_OPENCODE                proyecto, datos y entorno/
+    entorno/venv                  Python del proyecto
+    entorno/modelos               Vosk, Piper, CAM++, RNNoise, Whisper
+    entorno/voz                   huella, muestras, cola, logs y beep
+    entorno/opencode              opencode.jsonc generado por instalar.sh
+  ~/.voz-opencode                 instalacion antigua (se migra; se puede borrar)
+  ~/.opencode/bin/opencode        binario del agente (instalacion aparte)
   ~/Documentos/HAL                carpeta de trabajo del agente
   ~/Copias_HAL                    copias de seguridad completas
 
@@ -101,10 +111,12 @@ DATOS
 MODELOS
 -------
 
-  Whisper "base"                  reconocimiento de voz
-  Piper es_ES-sharvard-medium     voz espanola
-  CAM++ (campplus.onnx)           huella de voz
-  RNNoise (rnnoise_model.rnn)     limpieza de ruido
+  Whisper "base"                  reconocimiento de voz (entorno/modelos/whisper)
+  Piper es_ES-sharvard-medium     voz espanola (entorno/modelos/)
+  CAM++ (campplus.onnx)           huella de voz (entorno/modelos/)
+  RNNoise (rnnoise_model.rnn)     limpieza de ruido (entorno/modelos/)
+  Vosk small es-0.42              validacion de frases al enrolar (entorno/modelos/)
+  MediaPipe Hand Landmarker       gestos (web/vendor/mediapipe/)
 
 
 SEGURIDAD
@@ -112,5 +124,6 @@ SEGURIDAD
 
   - Todo escucha solo en 127.0.0.1.
   - El agente no borra archivos ni ejecuta comandos arbitrarios.
-  - No entra en carpetas ocultas ni en 0_PASSWORDS.
+  - No entra en carpetas ocultas, en 0_PASSWORDS ni en entorno/.
   - La huella de voz y las contrasenas nunca salen del equipo.
+  - entorno/ y datos/ no se suben a GitHub.

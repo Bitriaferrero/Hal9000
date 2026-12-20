@@ -7,7 +7,9 @@ from vosk import KaldiRecognizer, Model
 
 RATE = 16000
 CHUNK = 4000
-MODEL = "/home/rorshach/.voz-opencode/vosk-model/vosk-model-small-es-0.42"
+from rutas import MODELOS
+
+MODEL = str(MODELOS / "vosk-model-small-es-0.42")
 
 model = Model(MODEL)
 rec = KaldiRecognizer(model, RATE)

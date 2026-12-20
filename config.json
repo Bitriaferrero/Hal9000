@@ -25,9 +25,10 @@
     "timeout": 120
   },
   "daemon": {
-    "dir": "~/.voz-opencode",
-    "python": "venv/bin/python",
-    "script": "daemon.py"
+    "dir": "entorno/voz",
+    "python": "entorno/venv/bin/python",
+    "script": "voz/daemon.py",
+    "log": "entorno/voz/daemon_log.txt"
   },
   "rutas": {
     "datos": "datos",
